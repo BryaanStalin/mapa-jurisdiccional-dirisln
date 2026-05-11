@@ -1,0 +1,285 @@
+/* ─── Reset ─────────────────────────────────────────────────────── */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  font-family: 'Segoe UI', system-ui, sans-serif;
+  background: #f4f6f8;
+  color: #1a1a2e;
+}
+
+/* ─── Header ─────────────────────────────────────────────────────── */
+#app-header {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 1000;
+  background: #1a3a5c;
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 20px;
+  height: 60px;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.25);
+}
+
+.header-content h1 {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  letter-spacing: 0.2px;
+}
+
+.header-content .subtitle {
+  margin: 0;
+  font-size: 11px;
+  opacity: 0.7;
+  letter-spacing: 0.3px;
+}
+
+.header-filters {
+  display: flex;
+  gap: 10px;
+}
+
+.header-filters select {
+  font-size: 12px;
+  padding: 5px 10px;
+  border-radius: 6px;
+  border: 1px solid rgba(255,255,255,0.3);
+  background: rgba(255,255,255,0.12);
+  color: #fff;
+  cursor: pointer;
+  outline: none;
+  min-width: 160px;
+}
+
+.header-filters select option {
+  background: #1a3a5c;
+  color: #fff;
+}
+
+.header-filters select:hover {
+  background: rgba(255,255,255,0.2);
+}
+
+/* ─── Layout principal ───────────────────────────────────────────── */
+#app-main {
+  display: flex;
+  height: 100vh;
+  padding-top: 60px;
+}
+
+/* ─── Mapa ───────────────────────────────────────────────────────── */
+#map {
+  flex: 1;
+  height: 100%;
+  z-index: 1;
+}
+
+/* ─── Panel lateral ──────────────────────────────────────────────── */
+#panel-lateral {
+  width: 300px;
+  min-width: 300px;
+  height: 100%;
+  background: #fff;
+  border-left: 1px solid #dde3ea;
+  overflow-y: auto;
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+}
+
+.panel-placeholder {
+  margin: auto;
+  padding: 2rem 1.5rem;
+  text-align: center;
+  font-size: 13px;
+  color: #8a9ab0;
+  line-height: 1.6;
+}
+
+.panel-card {
+  padding: 20px;
+}
+
+.panel-card h2 {
+  margin: 8px 0 4px;
+  font-size: 14px;
+  font-weight: 600;
+  color: #1a1a2e;
+  line-height: 1.4;
+}
+
+.panel-distrito {
+  font-size: 12px;
+  color: #6b7a8d;
+  margin: 0 0 14px;
+}
+
+.panel-card hr {
+  border: none;
+  border-top: 1px solid #eef0f4;
+  margin: 14px 0;
+}
+
+.panel-card dl {
+  margin: 0;
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 6px 12px;
+  font-size: 12px;
+}
+
+.panel-card dt {
+  color: #8a9ab0;
+  font-weight: 500;
+}
+
+.panel-card dd {
+  margin: 0;
+  color: #1a1a2e;
+  font-weight: 500;
+  text-align: right;
+}
+
+/* ─── Badges de categoría ────────────────────────────────────────── */
+.badge {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  padding: 3px 8px;
+  border-radius: 4px;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+}
+
+.badge.catIII1 { background: #e8f5e9; color: #2e7d32; }
+.badge.catI2  { background: #e3f2fd; color: #1565c0; }
+.badge.catI3  { background: #fff3e0; color: #e65100; }
+.badge.catI4  { background: #fce4ec; color: #880e4f; }
+.badge.catII1 { background: #ede7f6; color: #4527a0; }
+.badge.catII2 { background: #fce4ec; color: #b71c1c; }
+.badge.catHogar { background: #a59b9b; color: #0e0d0d; }
+
+/* ─── Popup Leaflet ──────────────────────────────────────────────── */
+.leaflet-popup-content-wrapper {
+  border-radius: 8px !important;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.15) !important;
+  padding: 0 !important;
+}
+
+.leaflet-popup-content {
+  margin: 0 !important;
+  min-width: 220px;
+}
+
+.popup-ipress {
+  padding: 14px 16px;
+}
+
+.popup-ipress h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #1a1a2e;
+  line-height: 1.4;
+  border-bottom: 1px solid #eef0f4;
+  padding-bottom: 8px;
+}
+
+.popup-ipress table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.popup-ipress td {
+  padding: 3px 0;
+  color: #4a5568;
+}
+
+.popup-ipress td:first-child {
+  color: #8a9ab0;
+  padding-right: 10px;
+  white-space: nowrap;
+}
+
+.popup-ipress td b {
+  color: #1a3a5c;
+}
+
+/* ─── Label de distrito sobre el mapa ───────────────────────────── */
+.distrito-label {
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  font-size: 10px;
+  font-weight: 700;
+  color: #2c3e50;
+  text-transform: uppercase;
+  letter-spacing: 0.8px;
+  text-shadow: 0 1px 2px rgba(255,255,255,0.8);
+  pointer-events: none;
+}
+
+/* ─── Leyenda Leaflet ────────────────────────────────────────────── */
+.leyenda-mapa {
+  background: #fff;
+  border-radius: 8px;
+  padding: 10px 14px;
+  border: 1px solid #dde3ea;
+  font-size: 11.5px;
+  line-height: 1.8;
+  min-width: 140px;
+}
+
+.leyenda-mapa h4 {
+  margin: 0 0 6px;
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  color: #6b7a8d;
+}
+
+.leyenda-item {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: #2c3e50;
+}
+
+.leyenda-dot {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  border: 1.5px solid rgba(0,0,0,0.15);
+}
+
+.recenter-btn {
+  width: 30px !important;
+  height: 30px !important;
+  display: flex !important;
+  align-items: center;
+  justify-content: center;
+  background: #fff;
+  cursor: pointer;
+  border: none;
+  font-size: 14px;
+  color: #555;
+}
+
+.recenter-btn:hover {
+  background: #f4f4f4;
+  color: #1a3a5c;
+}
+
+/* ─── Scrollbar panel ────────────────────────────────────────────── */
+#panel-lateral::-webkit-scrollbar { width: 4px; }
+#panel-lateral::-webkit-scrollbar-track { background: #f4f6f8; }
+#panel-lateral::-webkit-scrollbar-thumb { background: #c5cdd8; border-radius: 2px; }
