@@ -17,11 +17,13 @@
       <p class="subtitle">DIRIS Lima Norte</p>
     </div>
     <div class="header-filters">
+      <p class="subtitle">RIS</p>
       <select id="filter-ris">
         <option value="">Todas las RIS</option>
       </select>
+      <p class="subtitle">Nivel de Atención</p>
       <select id="filter-categoria">
-        <option value="">Todas las categorías</option>
+        <option value="">Todos los niveles</option>
       </select>
     </div>
   </header>
@@ -29,7 +31,17 @@
   <main id="app-main">
     <div id="map"></div>
     <aside id="panel-lateral">
-      <p class="panel-placeholder">Selecciona un establecimiento para ver el detalle</p>
+      <div id="panel-datos-resumidos">
+        <div class="panel-card">
+          <h2>Datos Generales</h2>
+        </div>
+      </div>
+      <div id="panel-detalle">
+        <div class="panel-card">
+          <h2>Detalle del EESS</h2>
+          <p class="panel-placeholder">Selecciona un establecimiento para ver el detalle</p>
+        </div>
+      </div>
     </aside>
   </main>
 
