@@ -75,8 +75,8 @@ function initMap() {
                     });
                 });
                 document.getElementById('filter-ris').value = '';
-                document.getElementById('filter-categoria').value = '';
-                renderMarcadores(todosLosEstablecimientos);
+                document.getElementById('dropdown-categorias').value = '';
+                limpiarMarcadores();
             };
             return btn;
         }
@@ -136,7 +136,6 @@ async function loadEstablecimientos() {
   todosLosEstablecimientos = await res.json();
 
   poblarFiltros(todosLosEstablecimientos);
-  renderMarcadores(todosLosEstablecimientos);
   generarDatosResumidos(todosLosEstablecimientos);
 }
 
@@ -173,6 +172,12 @@ function crearIcono(categoria) {
     });
 }
 
+function limpiarMarcadores() {
+  if (markersLayer) {
+    markersLayer.clearLayers();
+  }
+}
+
 // ─── 5. Renderizar marcadores ─────────────────────────────────────────
 function renderMarcadores(establecimientos) {
   if (markersLayer) markersLayer.clearLayers();
@@ -207,11 +212,11 @@ function renderMarcadores(establecimientos) {
 // ─── 6. Panel lateral ────────────────────────────────────────────────
 function mostrarPanel(e) {
   const ris = document.getElementById('filter-ris').value;
-  const cat = document.getElementById('filter-categoria').value;
+  const cat = getCategoriasSeleccionadas();
 
   // Reconstruye la data filtrada actual para el botón volver
   const porRis = todosLosEstablecimientos.filter(e => !ris || e.RIS === ris);
-  const filtradosActuales = porRis.filter(e => !cat || e.CATEGORIA === cat);
+  const filtradosActuales = porRis.filter(e => cat.length === 0 || cat.includes(e.CATEGORIA));
 
   const categoria = (e.CATEGORIA === 'HP') ? 'Hogar Protegido' : e.CATEGORIA;
   document.getElementById('panel-detalle').innerHTML = '';
@@ -265,30 +270,84 @@ function poblarFiltros(data) {
   ris.forEach(r => selRis.innerHTML += `<option value="${r}">${r}</option>`);
 
   selRis.addEventListener('change', aplicarFiltros);
-  document.getElementById('filter-categoria').addEventListener('change', aplicarFiltros);
+  //document.getElementById('filter-categoria').addEventListener('change', aplicarFiltros);
 }
 
 function cargarSelectCategoria(data) {
-  const categoria = [...new Set(data.map(e => e.CATEGORIA))].sort();
-  const selectCategoria = document.getElementById('filter-categoria');
-  const valorSeleccionado = selectCategoria.value;
+  const cats = [...new Set(data.map(e => e.CATEGORIA))].sort();
+  const seleccionadas = getCategoriasSeleccionadas(); // conserva selección activa
+  const menu = document.getElementById('menu-categorias');
 
-  selectCategoria.innerHTML = '<option value="">Todos los niveles</option>';
-  categoria.forEach(c => selectCategoria.innerHTML += `<option value="${c}">${c}</option>`);
-  if(categoria.includes(valorSeleccionado)) {
-    selectCategoria.value = valorSeleccionado;
+  menu.innerHTML = `
+    <label class="dropdown-item dropdown-item--all">
+      <input type="checkbox" id="check-all-cat" />
+      <span>Todas las categorías</span>
+    </label>
+    <hr class="dropdown-divider">
+    ${cats.map(c => {
+      const count = data.filter(e => e.CATEGORIA === c).length;
+      const checked = seleccionadas.includes(c) ? 'checked' : '';
+      const color = COLORES_CATEGORIA[c] || '#888';
+      return `
+        <label class="dropdown-item">
+          <input type="checkbox" value="${c}" ${checked} />
+          <span class="dot-cat" style="background:${color}"></span>
+          <span>${c}</span>
+          <span class="dropdown-count">${count}</span>
+        </label>`;
+    }).join('')}
+  `;
+
+  actualizarTriggerLabel();
+
+  // Evento "Todas"
+  document.getElementById('check-all-cat').addEventListener('change', (ev) => {
+    menu.querySelectorAll('input[type=checkbox][value]')
+        .forEach(cb => cb.checked = ev.target.checked);
+    aplicarFiltros();
+    actualizarTriggerLabel();
+  });
+
+  // Evento individual
+  menu.querySelectorAll('input[type=checkbox][value]').forEach(cb => {
+    cb.addEventListener('change', () => {
+      aplicarFiltros();
+      actualizarTriggerLabel();
+    });
+  });
+}
+
+function getCategoriasSeleccionadas() {
+  return [...document.querySelectorAll('#menu-categorias input[type=checkbox][value]:checked')]
+    .map(cb => cb.value);
+}
+
+// ─── Actualizar label del botón trigger ──────────────────────────
+function actualizarTriggerLabel() {
+  const seleccionadas = getCategoriasSeleccionadas();
+  const trigger = document.getElementById('trigger-categorias');
+  const allCats = [...document.querySelectorAll('#menu-categorias input[value]')];
+
+  if (seleccionadas.length === 0 || seleccionadas.length === allCats.length) {
+    trigger.innerHTML = `Todas las categorías <i class="fa-solid fa-chevron-down"></i>`;
+    const checkAll = document.getElementById('check-all-cat');
+    if (checkAll) checkAll.checked = seleccionadas.length === allCats.length;
+  } else {
+    trigger.innerHTML = `
+      ${seleccionadas.map(c => `<span class="tag-cat">${c}</span>`).join('')}
+      <i class="fa-solid fa-chevron-down"></i>`;
   }
 }
 
 function aplicarFiltros() {
   const ris = document.getElementById('filter-ris').value;
-  const cat = document.getElementById('filter-categoria').value;
+  const cat = getCategoriasSeleccionadas();
 
   const porRis = todosLosEstablecimientos.filter(e => !ris || e.RIS === ris);
-
   cargarSelectCategoria(porRis);
   
-  const filtrados = porRis.filter(e => !cat || e.CATEGORIA === cat);
+  //const filtrados = porRis.filter(e => !cat || e.CATEGORIA === cat);
+  const filtrados = porRis.filter(e => cat.length === 0 || cat.includes(e.CATEGORIA));
 
   let dataUnica;
 
@@ -307,6 +366,25 @@ function aplicarFiltros() {
   if (!ris && !cat) {
     map.fitBounds(geojsonLayer.getBounds(), { padding: [20, 20] });
   }
+}
+
+function initDropdowns() {
+  const trigger = document.getElementById('trigger-categorias');
+  const menu = document.getElementById('menu-categorias');
+
+  trigger.addEventListener('click', (e) => {
+    e.stopPropagation();
+    menu.classList.toggle('dropdown-menu--open');
+    trigger.classList.toggle('dropdown-trigger--open');
+  });
+
+  // Cierra al hacer clic fuera
+  document.addEventListener('click', () => {
+    menu.classList.remove('dropdown-menu--open');
+    trigger.classList.remove('dropdown-trigger--open');
+  });
+
+  menu.addEventListener('click', e => e.stopPropagation());
 }
 
 function initLeyenda() {
@@ -388,6 +466,7 @@ function mostrarListadoEstablecimientos(data) {
         <h2>Detalle del EESS</h2>
         <p class="panel-placeholder">No se encontraron establecimientos con los filtros seleccionados.</p>
       </div>`;
+    limpiarMarcadores();
     return;
   }
 
@@ -428,6 +507,10 @@ function mostrarListadoEstablecimientos(data) {
       const lng = parseFloat(eess.LONGITUD);
       map.setView([lat, lng], 15);
 
+      // Renderizar solo este establecimiento como marker
+      limpiarMarcadores();
+      renderMarcadores([eess]);
+
       // Busca el marker y abre su popup
       markersLayer.eachLayer(marker => {
         const pos = marker.getLatLng();
@@ -457,6 +540,7 @@ function deduplicar(data) {
 // ─── Iniciar aplicación ───────────────────────────────────────────────
 (async () => {
   initMap();
+  initDropdowns();
   await loadGeoJSON();
   await loadEstablecimientos();
   initLeyenda();
